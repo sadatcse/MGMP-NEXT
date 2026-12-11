@@ -3,6 +3,7 @@ import Script from 'next/script';
 import Image from 'next/image';
 import '../src/index.css';
 import AppShell from '../src/components/AppShell';
+import { buildJsonLd } from '../src/lib/agent-content';
 import { siteConfig } from '../src/lib/site-config';
 import { getVisitorSummary } from '../src/lib/server-data';
 import Logo from '../src/assets/logo.png';
@@ -136,30 +137,11 @@ export const metadata = {
 
 export default async function RootLayout({ children }) {
   const gaId = process.env.NEXT_PUBLIC_GA_ID || 'G-1051232E5C';
+  const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || '1467747388903681';
   const initialVisitorStats = await getVisitorSummary().catch(() => null);
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'HealthClub',
-    name: siteConfig.business.legalName,
-    url: siteConfig.url,
-    telephone: siteConfig.business.phone,
-    email: siteConfig.business.email,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: siteConfig.business.streetAddress,
-      addressLocality: siteConfig.business.addressLocality,
-      addressRegion: siteConfig.business.addressRegion,
-      postalCode: siteConfig.business.postalCode,
-      addressCountry: siteConfig.business.addressCountry,
-    },
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: siteConfig.geo.latitude,
-      longitude: siteConfig.geo.longitude,
-    },
-    sameAs: Object.values(siteConfig.social),
-  };
+  // Organization, WebSite, HealthClub/LocalBusiness branches, membership Offers and Services.
+  const jsonLd = buildJsonLd();
 
   return (
     <html
@@ -208,9 +190,9 @@ export default async function RootLayout({ children }) {
           </div>
 
           <div className="text-center space-y-2 mb-8">
-            <h1 className="text-2xl md:text-3xl font-black uppercase tracking-[0.3em] text-white">
+            <p className="font-oswald text-2xl md:text-3xl font-black uppercase tracking-[0.3em] text-white">
               Multigym <span className="text-custom-yellow">Premium</span>
-            </h1>
+            </p>
             <p className="text-xs font-bold uppercase tracking-[0.4em] text-red-600">
               Elevate Your Fitness
             </p>
@@ -231,6 +213,37 @@ export default async function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: preloaderHideScript }}
         />
         <AppShell initialVisitorStats={initialVisitorStats}>{children}</AppShell>
+
+        {/* Meta Pixel – lazyOnload: injected only after every resource on the page has
+            loaded (browser idle), so it never slows down the first paint. Later
+            client-side page changes are tracked by MetaPixelPageView (AppShell). */}
+        <Script id="meta-pixel" strategy="lazyOnload">
+          {`
+            !function(f,b,e,v,n,t,s)
+            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t,s)}(window, document,'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+            // Page changes are tracked explicitly by MetaPixelPageView; turn off the
+            // pixel's own history-API tracking so they aren't counted twice.
+            fbq.disablePushState = true;
+            fbq('init', '${metaPixelId}');
+            fbq('track', 'PageView');
+          `}
+        </Script>
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            height="1"
+            width="1"
+            style={{ display: 'none' }}
+            alt=""
+            src={`https://www.facebook.com/tr?id=${metaPixelId}&ev=PageView&noscript=1`}
+          />
+        </noscript>
       </body>
     </html>
   );

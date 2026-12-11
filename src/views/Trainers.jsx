@@ -39,9 +39,9 @@ const Trainers = () => {
                         className="text-center"
                     >
                         <p className="text-red-600 font-bold uppercase tracking-[0.3em] text-sm mb-4">The Experts</p>
-                        <h2 className='text-4xl md:text-7xl font-black text-white uppercase tracking-tighter mb-6'>
+                        <h1 className='text-4xl md:text-7xl font-black text-white uppercase tracking-tighter mb-6'>
                             Meet Our <span className="text-custom-yellow">Team</span>
-                        </h2>
+                        </h1>
                         <div className="w-24 h-1.5 bg-red-600 mx-auto rounded-full mb-8"></div>
                         <p className='max-w-[600px] mx-auto text-gray-400 text-lg font-medium leading-relaxed'>
                             Dedicated professionals committed to guiding you through every step of your fitness transformation.

@@ -146,9 +146,9 @@ const Contact_us = () => {
                             <p className="text-red-600 font-black uppercase tracking-[0.4em] text-xs mb-4">
                                 Connect With Us
                             </p>
-                            <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter mb-4">
+                            <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter mb-4">
                                 Get In <span className="text-custom-yellow">Touch</span>
-                            </h2>
+                            </h1>
                             <div className="w-20 h-1.5 bg-red-600 rounded-full mb-8"></div>
                             <p className="text-gray-400 text-lg font-medium leading-relaxed max-w-lg">
                                 Have questions about our memberships, locations, or facilities? Select your preferred branch to bring its address and details right to the top.
@@ -275,7 +275,13 @@ const Contact_us = () => {
 
                         <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tight mb-8">Send us a message</h2>
 
-                        <form ref={form} onSubmit={handleSubmit} className="space-y-6">
+                        <form
+                            ref={form}
+                            onSubmit={handleSubmit}
+                            className="space-y-6"
+                            toolname="send_contact_message"
+                            tooldescription="Send a message to Multigym Premium staff (questions about membership, training, branches). Requires the visitor's name, phone number and message; email is optional."
+                        >
 
                             {/* Branch Selection with Tick Marks (Default: Shiya Masjid) */}
                             <div className="space-y-3">
@@ -343,6 +349,7 @@ const Contact_us = () => {
                                     <input
                                         type="text"
                                         name="fullName"
+                                        toolparamdescription="Visitor's full name"
                                         placeholder="John Doe"
                                         required
                                         value={formData.fullName}
@@ -357,6 +364,7 @@ const Contact_us = () => {
                                     <input
                                         type="text"
                                         name="phone"
+                                        toolparamdescription="Visitor's phone number, e.g. +8801XXXXXXXXX"
                                         placeholder="+880..."
                                         required
                                         value={formData.phone}
@@ -374,6 +382,7 @@ const Contact_us = () => {
                                 <input
                                     type="email"
                                     name="email"
+                                        toolparamdescription="Visitor's email address"
                                     placeholder="john@example.com"
                                     value={formData.email}
                                     onChange={handleChange}
@@ -388,6 +397,7 @@ const Contact_us = () => {
                                 </label>
                                 <textarea
                                     name="comments"
+                                        toolparamdescription="The message or question for the club"
                                     placeholder="Tell us about your fitness goals or questions..."
                                     value={formData.comments}
                                     onChange={handleChange}

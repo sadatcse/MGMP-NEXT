@@ -6,6 +6,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import Swal from 'sweetalert2';
 import axios from 'axios';
+import { membershipPlans, formatBdt } from '../../data/pricing';
 import {
   FaUser,
   FaRulerVertical,
@@ -57,16 +58,8 @@ const feetOptions = ['3 feet', '4 feet', '5 feet', '6 feet', '7 feet'];
 const inchOptions = Array.from({ length: 12 }, (_, i) => `${i} inch`);
 const ageOptions = Array.from({ length: 70 }, (_, i) => i + 12); // 12 to 81
 
-// Single Membership Plans ONLY
-const singleMembershipPlans = [
-  { id: 'adm_reg', name: 'Admission Fee + Regular Monthly Fee', price: 'BDT 6,000', note: 'Admission Fee (BDT 3,500) + Regular Monthly Fee (BDT 2,500)', tag: 'STANDARD' },
-  { id: 'day', name: 'Daily (No Admission)', price: 'BDT 600', note: 'Single Day Pass' },
-  { id: 'week', name: 'Weekly (No Admission)', price: 'BDT 2,000', note: 'Save BDT 500', tag: 'PROMO' },
-  { id: 'month', name: 'Monthly (No Admission)', price: 'BDT 5,000', note: 'Save BDT 1,000', tag: 'POPULAR' },
-  { id: '3month', name: '3 Months (No Admission)', price: 'BDT 9,000', note: 'Quarterly Package' },
-  { id: '6month', name: '6 Months (No Admission)', price: 'BDT 16,000', note: 'Half-Yearly Package' },
-  { id: '1year', name: '1 Year (No Admission)', price: 'BDT 28,000', note: 'Annual Best Value', tag: 'BEST VALUE' },
-];
+// Single Membership Plans ONLY (prices live in src/data/pricing.js)
+const singleMembershipPlans = membershipPlans.map((plan) => ({ ...plan, price: formatBdt(plan.price) }));
 
 const JoinNowForm = ({ onSuccess }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);

@@ -22,9 +22,9 @@ function AboutHero() {
 
             <div className="mx-auto w-[90%] container py-24 md:py-64 text-center relative z-10">
                 <div className="max-w-5xl mx-auto">
-                    <p className="text-2xl md:text-4xl lg:text-6xl font-extrabold text-white leading-tight mb-12 uppercase tracking-tight">
+                    <h1 className="font-roboto text-2xl md:text-4xl lg:text-6xl font-extrabold text-white leading-tight mb-12 uppercase tracking-tight">
                         Welcome to Multigym Premium where your <span className="text-custom-yellow">transformation</span> is our mission.
-                    </p>
+                    </h1>
                     
                     <div className="flex justify-center">
                         <div

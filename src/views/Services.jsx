@@ -5,6 +5,7 @@ import { FaChild, FaDumbbell, FaRunning, FaUsers, FaUser, FaParking, FaCoffee, F
 import { HiX } from 'react-icons/hi';
 import { fadeIn } from './../../lib/variants';
 import NutritionNowForm from '../components/NutritionNowForm';
+import { services } from '../data/services';
 
 import center from "./../assets/img/Service/center.jpg"
 import cardio from "./../assets/img/Service/cardio.jpg"
@@ -16,71 +17,19 @@ import Personal from "./../assets/img/Service/Personal.jpg"
 import inbody from "./../assets/img/Service/Inbody.png"
 import heroBg from "./../assets/img/hero/bg.png"
 
-const servicesData = [
-    {
-        "title": "InBody Composition Test",
-        "description": "Track your fitness transformation with medical-grade precision. Our advanced InBody scanner measures body fat percentage, skeletal muscle mass, visceral fat level, segmental lean mass, and basal metabolic rate (BMR) to optimize your training.",
-        "icon": <FaWeight />,
+const serviceVisuals = {
+    'inbody': { icon: <FaWeight />, video: "https://www.youtube.com/embed/mrmqZ-XQJNg", accent: "bg-custom-yellow" },
+    'nutrition': { icon: <FaAppleAlt />, image: "https://multigym-website.s3.ap-southeast-1.amazonaws.com/Multigym%20premium/services/Nutritionist_1787759953090.jpeg", accent: "bg-red-600" },
+    'free-weights': { icon: <FaDumbbell />, image: center, accent: "bg-red-600" },
+    'cardio': { icon: <FaRunning />, image: cardio, accent: "bg-custom-yellow" },
+    'group-classes': { icon: <FaUsers />, video: "https://www.youtube.com/embed/oQ_KqkxyVyE", accent: "bg-red-600" },
+    'personal-training': { icon: <FaUser />, image: Personal, accent: "bg-custom-yellow" },
+    'parking': { icon: <FaParking />, image: parking, accent: "bg-red-600" },
+    'locker': { icon: <FaLock />, image: locker, accent: "bg-custom-yellow" },
+};
 
-        "video": "https://www.youtube.com/embed/mrmqZ-XQJNg",
-        "accent": "bg-custom-yellow",
-        "pricing": [
-            { "label": "On Admission", "price": "FREE", "highlight": true },
-            { "label": "Regular Member Test", "price": "1,000 BDT" },
-            { "label": "Without Membership", "price": "2,000 BDT" }
-        ]
-    },
-    {
-        "title": "Nutrition Service",
-        "description": "Get personalized nutrition advice and meal plans from our certified nutritionists to complement your fitness regime.",
-        "icon": <FaAppleAlt />,
-        "image": "https://multigym-website.s3.ap-southeast-1.amazonaws.com/Multigym%20premium/services/Nutritionist_1787759953090.jpeg",
-        "accent": "bg-red-600"
-    },
-    {
-        "title": "Large Free Weight Center",
-        "description": "Unlock your inner strength in our state-of-the-art free weight center! Work with our staff to find the right program to power your results.",
-        "icon": <FaDumbbell />,
-        "image": center,
-        "accent": "bg-red-600"
-    },
-    {
-        "title": "Huge Cardio Center",
-        "description": "Are you all about your daily treadmill sprints or looking to wind down on an elliptical? Whatever your favorite machine is, we are here to help you get moving with the best cardio equipment.",
-        "icon": <FaRunning />,
-        "image": cardio,
-        "accent": "bg-custom-yellow"
-    },
-    {
-        "title": "Group Exercise Classes",
-        "description": "As part of our commitment to being the best FIT for your family, Multigym premium offers a variety of classes at our fitness clubs. Our group fitness classes are fun, cutting-edge, and driven by community.",
-        "icon": <FaUsers />,
-        "video": "https://www.youtube.com/embed/oQ_KqkxyVyE",
-        "accent": "bg-red-600"
-    },
-    {
-        "title": "Personal Training",
-        "description": "Meet your goals with private personal training and Ignite group fitness. Our passionate and skilled personal trainers will customize a fitness program based on your needs.",
-        "icon": <FaUser />,
-        "image": Personal,
-        "accent": "bg-custom-yellow"
-    },
-    {
-        "title": "Parking Space",
-        "description": "Convenient and ample parking space for all our members. Easy access ensures that you can get to your workout without any hassle.",
-        "icon": <FaParking />,
-        "image": parking,
-        "accent": "bg-red-600"
-    },
-
-    {
-        "title": "Personal Locker Service",
-        "description": "Keep your belongings safe and secure with our personal locker service. Enjoy peace of mind while you work out.",
-        "icon": <FaLock />,
-        "image": locker,
-        "accent": "bg-custom-yellow"
-    }
-]
+// Text + pricing come from src/data/services.js (shared with structured data / agent endpoints).
+const servicesData = services.map((service) => ({ ...service, ...serviceVisuals[service.id] }));
 
 const Header = () => {
     return (

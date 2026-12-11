@@ -61,5 +61,10 @@
     "postcss": "^8.5.33",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7",
+    "browserslist": "^4.29.6",
+    "baseline-browser-mapping": "^2.11.39"
   }
 }

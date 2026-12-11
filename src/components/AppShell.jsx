@@ -5,6 +5,8 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import Advertisement1 from './Advertisement/Advertisement1';
 import Chatbox from './Chatbox';
+import WebMcpTools from './WebMcpTools';
+import MetaPixelPageView from './MetaPixelPageView';
 import AuthProvider from '../providers/AuthProvider';
 
 export default function AppShell({ children, initialVisitorStats }) {
@@ -64,6 +66,8 @@ export default function AppShell({ children, initialVisitorStats }) {
         </div>
         <Advertisement1 />
         <Chatbox />
+        <WebMcpTools />
+        <MetaPixelPageView />
       </>
     );
   }

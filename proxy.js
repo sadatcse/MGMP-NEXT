@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import jwt from 'jsonwebtoken';
+import { hasMarkdownPage } from './src/lib/agent-content';
 
 const ALLOWED_ORIGINS = [
   'https://www.multigympremium.com',
@@ -7,6 +8,9 @@ const ALLOWED_ORIGINS = [
   'http://localhost:3000',
   'http://localhost:3001',
 ];
+
+// Public, read-only, unauthenticated endpoints that any origin may call (AI agents / MCP clients).
+const PUBLIC_API_PATHS = ['/api/mcp'];
 
 function isValidToken(token) {
   if (!token || !process.env.JWT_SECRET) return false;
@@ -18,12 +22,30 @@ function isValidToken(token) {
   }
 }
 
+function wantsMarkdown(request) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return false;
+  return (request.headers.get('accept') || '').toLowerCase().includes('text/markdown');
+}
+
 export function proxy(request) {
   const { pathname } = request.nextUrl;
   const origin = request.headers.get('origin');
 
   // 1. CORS Preflight & Security Headers for /api/ routes
   if (pathname.startsWith('/api/')) {
+    if (PUBLIC_API_PATHS.includes(pathname)) {
+      const publicCors = {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Accept, Mcp-Session-Id, Mcp-Protocol-Version',
+        'Access-Control-Max-Age': '86400',
+      };
+      if (request.method === 'OPTIONS') return new NextResponse(null, { status: 204, headers: publicCors });
+      const response = NextResponse.next();
+      for (const [key, value] of Object.entries(publicCors)) response.headers.set(key, value);
+      return response;
+    }
+
     const isAllowedOrigin = ALLOWED_ORIGINS.includes(origin) || !origin;
     const corsOrigin = isAllowedOrigin ? (origin || 'https://www.multigympremium.com') : 'https://www.multigympremium.com';
 
@@ -48,29 +70,43 @@ export function proxy(request) {
   }
 
   // 2. Protect all /dashboard routes
-  const token = request.cookies.get('token')?.value;
-  const valid = isValidToken(token);
-
   if (pathname.startsWith('/dashboard')) {
-    if (!valid) {
+    const token = request.cookies.get('token')?.value;
+    if (!isValidToken(token)) {
       const loginUrl = new URL('/webadmin', request.url);
       loginUrl.searchParams.set('from', pathname);
       const response = NextResponse.redirect(loginUrl);
       if (token) response.cookies.delete('token');
       return response;
     }
+    return NextResponse.next();
   }
 
   // 3. Redirect logged-in users trying to access /webadmin
   if (pathname === '/webadmin') {
-    if (valid) {
+    if (isValidToken(request.cookies.get('token')?.value)) {
       return NextResponse.redirect(new URL('/dashboard', request.url));
     }
+    return NextResponse.next();
+  }
+
+  // 4. Markdown for agents: `Accept: text/markdown` on a page that has a Markdown version.
+  if (wantsMarkdown(request) && hasMarkdownPage(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/api/agent-markdown';
+    url.search = `?path=${encodeURIComponent(pathname)}`;
+    return NextResponse.rewrite(url);
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ['/api/:path*', '/dashboard/:path*', '/webadmin'],
+  matcher: [
+    '/api/:path*',
+    '/dashboard/:path*',
+    '/webadmin',
+    // Pages (for Markdown negotiation). Skips Next internals and files with an extension.
+    '/((?!_next/|api/|.*\\.[A-Za-z0-9]+$).*)',
+  ],
 };
